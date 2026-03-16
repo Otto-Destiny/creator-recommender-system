@@ -1,0 +1,87 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: creator-graphsage-video-embeddings
+spec:
+  schedule: "15 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: recommender-service
+          containers:
+            - name: video-embeddings
+              image: creator-graphsage-jobs:latest
+              args: ["video-embeddings"]
+              envFrom:
+                - configMapRef:
+                    name: recommender-config
+                - secretRef:
+                    name: recommender-secrets
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: creator-graphsage-creator-store
+spec:
+  schedule: "25 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: recommender-service
+          containers:
+            - name: creator-store
+              image: creator-graphsage-jobs:latest
+              args: ["creator-store"]
+              envFrom:
+                - configMapRef:
+                    name: recommender-config
+                - secretRef:
+                    name: recommender-secrets
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: creator-graphsage-graph-dataset
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: recommender-service
+          containers:
+            - name: graph-dataset
+              image: creator-graphsage-jobs:latest
+              args: ["graph-dataset"]
+              envFrom:
+                - configMapRef:
+                    name: recommender-config
+                - secretRef:
+                    name: recommender-secrets
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: creator-graphsage-neo4j-sync
+spec:
+  schedule: "30 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: recommender-service
+          containers:
+            - name: neo4j-sync
+              image: creator-graphsage-jobs:latest
+              args: ["neo4j-sync"]
+              envFrom:
+                - configMapRef:
+                    name: recommender-config
+                - secretRef:
+                    name: recommender-secrets

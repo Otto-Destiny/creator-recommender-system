@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "creator-graphsage-recommender"
+version = "0.1.0"
+description = "Standalone GraphSAGE creator recommendation platform"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Destiny Otto" }
+]
+license = { file = "LICENSE" }
+dependencies = [
+  "boto3==1.42.16",
+  "botocore==1.42.16",
+  "fastapi==0.109.2",
+  "fastembed==0.7.4",
+  "numpy==1.26.4",
+  "neo4j==6.0.3",
+  "polars==1.35.2",
+  "pymongo==4.11.3",
+  "pyarrow==17.0.0",
+  "redis==5.0.1",
+  "requests==2.32.3",
+  "scikit-learn==1.7.2",
+  "torch>=2.4,<2.7",
+  "torch-geometric>=2.6,<2.8",
+  "uvicorn[standard]==0.27.1"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.4.1",
+  "pytest-cov==6.2.1",
+  "ruff==0.12.12"
+]
+
+[project.scripts]
+creator-graphsage = "creator_graphsage_recommender.jobs.cli:main"
+creator-graphsage-api = "creator_graphsage_recommender.api.main:run"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

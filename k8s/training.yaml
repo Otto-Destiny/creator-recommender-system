@@ -1,0 +1,73 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: creator-graphsage-train
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: recommender-service
+          nodeSelector:
+            accelerator: gpu
+          tolerations:
+            - key: accelerator
+              operator: Equal
+              value: gpu
+              effect: NoSchedule
+          containers:
+            - name: train-graphsage
+              image: creator-graphsage-train:latest
+              args: ["train-graphsage"]
+              envFrom:
+                - configMapRef:
+                    name: recommender-config
+                - secretRef:
+                    name: recommender-secrets
+              resources:
+                requests:
+                  cpu: "2000m"
+                  memory: "8Gi"
+                  nvidia.com/gpu: "1"
+                limits:
+                  cpu: "4000m"
+                  memory: "16Gi"
+                  nvidia.com/gpu: "1"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: creator-graphsage-train-manual
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: recommender-service
+      nodeSelector:
+        accelerator: gpu
+      tolerations:
+        - key: accelerator
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
+      containers:
+        - name: train-graphsage
+          image: creator-graphsage-train:latest
+          args: ["train-graphsage"]
+          envFrom:
+            - configMapRef:
+                name: recommender-config
+            - secretRef:
+                name: recommender-secrets
+          resources:
+            requests:
+              cpu: "2000m"
+              memory: "8Gi"
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4000m"
+              memory: "16Gi"
+              nvidia.com/gpu: "1"

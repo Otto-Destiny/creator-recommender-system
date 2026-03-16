@@ -1,0 +1,71 @@
+<svg width="1280" height="360" viewBox="0 0 1280 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07111F"/>
+      <stop offset="0.5" stop-color="#0E2238"/>
+      <stop offset="1" stop-color="#13324F"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="812" y1="62" x2="1170" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#132E45" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#0B1826" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="120" y1="234" x2="440" y2="234" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#FFD166"/>
+    </linearGradient>
+    <filter id="shadow" x="785" y="41" width="415" height="278" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="4"/>
+      <feGaussianBlur stdDeviation="10"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0196078 0 0 0 0 0.0627451 0 0 0 0 0.113725 0 0 0 0.35 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="1186" cy="62" r="152" fill="#1A4A73" fill-opacity="0.18"/>
+  <circle cx="1040" cy="298" r="118" fill="#0F6B75" fill-opacity="0.16"/>
+  <circle cx="122" cy="58" r="92" fill="#F28B30" fill-opacity="0.09"/>
+  <path d="M0 294C147 244 294 229 441 248C588 267 735 320 882 323C1029 326 1138 285 1280 233V360H0V294Z" fill="#091521" fill-opacity="0.55"/>
+
+  <text x="86" y="110" fill="#9CD7FF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="3">GRAPH-POWERED CREATOR DISCOVERY</text>
+  <text x="86" y="168" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800">GraphSAGE Creator Recommender</text>
+  <text x="86" y="208" fill="#D8E7F5" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">Offline features, graph learning, versioned artifacts, and online ranking</text>
+  <text x="86" y="240" fill="#D8E7F5" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">in a single Kubernetes-ready recommendation stack.</text>
+
+  <rect x="86" y="274" width="138" height="36" rx="18" fill="#0F2B42"/>
+  <text x="111" y="297" fill="#E8F3FF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Offline Features</text>
+  <rect x="238" y="274" width="138" height="36" rx="18" fill="#11354F"/>
+  <text x="272" y="297" fill="#E8F3FF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Graph Training</text>
+  <rect x="390" y="274" width="120" height="36" rx="18" fill="url(#accent)"/>
+  <text x="422" y="297" fill="#102034" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">Inference API</text>
+
+  <g filter="url(#shadow)">
+    <rect x="805" y="61" width="375" height="238" rx="26" fill="url(#panel)" stroke="#2F567A" stroke-opacity="0.6"/>
+  </g>
+
+  <path d="M865 198L935 134L1010 174L1086 104" stroke="#6EC7FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M935 134L1003 244" stroke="#76E0B8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1010 174L1112 232" stroke="#FFC76A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1003 244L1112 232" stroke="#8DD4FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M865 198L1003 244" stroke="#5ED1B2" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+
+  <circle cx="865" cy="198" r="18" fill="#0C1D2E" stroke="#5ED1B2" stroke-width="4"/>
+  <circle cx="935" cy="134" r="18" fill="#0C1D2E" stroke="#6EC7FF" stroke-width="4"/>
+  <circle cx="1010" cy="174" r="18" fill="#0C1D2E" stroke="#FFB55B" stroke-width="4"/>
+  <circle cx="1003" cy="244" r="18" fill="#0C1D2E" stroke="#76E0B8" stroke-width="4"/>
+  <circle cx="1086" cy="104" r="18" fill="#0C1D2E" stroke="#90D6FF" stroke-width="4"/>
+  <circle cx="1112" cy="232" r="18" fill="#0C1D2E" stroke="#FFD166" stroke-width="4"/>
+
+  <rect x="838" y="88" width="106" height="28" rx="14" fill="#112B40"/>
+  <text x="860" y="107" fill="#B7DAF3" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">viewer nodes</text>
+  <rect x="956" y="88" width="112" height="28" rx="14" fill="#12354C"/>
+  <text x="978" y="107" fill="#B7DAF3" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">creator nodes</text>
+  <rect x="1080" y="88" width="73" height="28" rx="14" fill="#173F5A"/>
+  <text x="1099" y="107" fill="#B7DAF3" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">edges</text>
+
+  <text x="838" y="288" fill="#A4C7E0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Heterogeneous GraphSAGE with link prediction</text>
+</svg>

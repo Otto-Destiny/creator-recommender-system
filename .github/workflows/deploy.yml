@@ -1,0 +1,107 @@
+name: Build And Deploy Recommender
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+  EKS_CLUSTER: ${{ vars.EKS_CLUSTER }}
+  API_IMAGE: creator-graphsage-api
+  JOBS_IMAGE: creator-graphsage-jobs
+  TRAIN_IMAGE: creator-graphsage-train
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Short SHA
+        id: meta
+        run: echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/api.Dockerfile
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/${{ env.API_IMAGE }}:${{ steps.meta.outputs.short_sha }}
+            ${{ env.ECR_REGISTRY }}/${{ env.API_IMAGE }}:latest
+
+      - name: Build and push jobs image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/jobs.Dockerfile
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:${{ steps.meta.outputs.short_sha }}
+            ${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:latest
+
+      - name: Build and push training image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/training.Dockerfile
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/${{ env.TRAIN_IMAGE }}:${{ steps.meta.outputs.short_sha }}
+            ${{ env.ECR_REGISTRY }}/${{ env.TRAIN_IMAGE }}:latest
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --name "${{ env.EKS_CLUSTER }}" --region "${{ env.AWS_REGION }}"
+
+      - name: Apply manifests
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/secrets.template.yaml
+          kubectl apply -f k8s/serviceaccount.template.yaml
+          kubectl apply -f k8s/inference.prod.yaml
+          kubectl apply -f k8s/feature-jobs.yaml
+          kubectl apply -f k8s/training.yaml
+          kubectl apply -f k8s/ingress.yaml
+
+      - name: Update image tags
+        run: |
+          kubectl set image deployment/creator-graphsage-api creator-graphsage-api=${{ env.ECR_REGISTRY }}/${{ env.API_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image cronjob/creator-graphsage-video-embeddings video-embeddings=${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image cronjob/creator-graphsage-creator-store creator-store=${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image cronjob/creator-graphsage-graph-dataset graph-dataset=${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image cronjob/creator-graphsage-neo4j-sync neo4j-sync=${{ env.ECR_REGISTRY }}/${{ env.JOBS_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image cronjob/creator-graphsage-train train-graphsage=${{ env.ECR_REGISTRY }}/${{ env.TRAIN_IMAGE }}:${{ needs.build.outputs.short_sha }}
+          kubectl set image job/creator-graphsage-train-manual train-graphsage=${{ env.ECR_REGISTRY }}/${{ env.TRAIN_IMAGE }}:${{ needs.build.outputs.short_sha }} || true
+
+      - name: Wait for rollout
+        run: kubectl rollout status deployment/creator-graphsage-api --timeout=300s

@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: creator-graphsage-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creator-graphsage-api
+  template:
+    metadata:
+      labels:
+        app: creator-graphsage-api
+    spec:
+      serviceAccountName: recommender-service
+      containers:
+        - name: creator-graphsage-api
+          image: creator-graphsage-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: recommender-config
+            - secretRef:
+                name: recommender-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: creator-graphsage-api
+spec:
+  type: ClusterIP
+  selector:
+    app: creator-graphsage-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
